@@ -1,0 +1,53 @@
+id: hll-2026-2027-k1-svjetlo
+title:
+  hr: Svjetlo
+  en: Light
+procedure: SVJETLO :rupe :pozicije
+points: 120
+status: curated
+source:
+  competition: Hrvatska Logo Liga
+  season: 2026/2027
+  round: 1
+  task_number: 6
+  statement_url: https://logoliga.hsin.hr/kolo1_zadaci.pdf
+  testdata_url: https://logoliga.hsin.hr/kolo1_testpodaci.pdf
+  solutions_url: https://logoliga.hsin.hr/kolo1_rjesenja.zip
+time_limit: 10
+weights:
+  drawing: 1
+  output: 2
+tests:
+- command: CS SVJETLO [[[111 44] 12]] [[-22 -22]]
+  points: 12
+  expected_output: nepoznato
+- command: CS SVJETLO [[[111 44] 22]] [[140 70]]
+  points: 12
+  expected_output: nepoznato
+- command: CS SVJETLO [[[111 44] 12]] [[111 44] [120 44]]
+  points: 12
+  expected_output: unutar unutar
+- command: CS SVJETLO [[[111 44] 12] [[-111 -44] 12]] [[111 44] [80 30]]
+  points: 12
+  expected_output: unutar izvan
+- command: CS SVJETLO [[[111 44] 42] [[-111 -44] 32] [[56 -76] 33]] [[111 44] [80 30] [60 -80] [-70 -30]]
+  points: 12
+  expected_output: unutar unutar unutar izvan
+- command: CS SVJETLO [[[111 44] 42] [[-111 -44] 32]] [[111 44] [150 80]]
+  points: 12
+  expected_output: unutar nepoznato
+- command: CS SVJETLO [[[111 44] 42] [[-111 -44] 32]] [[111 44] [0 100]]
+  points: 12
+  expected_output: unutar nepoznato
+- command: CS SVJETLO [[[111 44] 42] [[-111 -44] 32] [[56 -76] 33]] [[111 44] [80 30] [60 -80] [-70 -30] [0 100] [150 80] [0 -30]]
+  points: 12
+  expected_output: unutar unutar unutar izvan nepoznato nepoznato nepoznato
+- command: CS SVJETLO [[[111 44] 42] [[-111 -44] 32] [[56 -76] 33] [[0 -200] 10]] [[111 44] [80 30] [60 -80] [-70 -30] [0 100] [150 80] [0 -30]]
+  points: 12
+  expected_output: unutar unutar unutar izvan nepoznato nepoznato izvan
+- command: CS SVJETLO [[[111 44] 42] [[-111 -44] 32] [[56 -76] 33] [[0 -200] 10]] [[111 44] [80 30] [60 -80] [-70 -30] [0 100] [150 80] [0 -30] [0 -70] [0 -300]]
+  points: 12
+  expected_output: unutar unutar unutar izvan nepoznato nepoznato izvan izvan nepoznato
+checks:
+  reference_consistent: true
+tests_hash: 8c6b5e2ebff3

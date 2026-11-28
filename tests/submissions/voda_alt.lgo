@@ -1,0 +1,14 @@
+; correct, different construction: full triangle incl. base, polygon circle,
+; several fills, white hole drawn last
+to voda
+setpc "blue setfc "blue
+pu setpos [-100 0] pd setpos [0 173.205] setpos [100 0] setpos [-100 0]
+pu setpos [0 -100] seth 90 pd
+repeat 360 [fd 1.745 lt 1]
+pu setpos [0 -50] fill setpos [0 50] fill setpos [0 150] fill
+setpos [-90 20] fill setpos [90 20] fill
+setpc "white setfc "white
+pu setpos [-20 -60] seth 90 pd
+repeat 180 [fd 1.396 lt 2]
+pu setpos [-20 -20] fill
+end

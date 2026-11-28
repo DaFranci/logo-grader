@@ -1,0 +1,38 @@
+to svjetlo :rupe :pozicije
+make "ans []
+for [i 1 [count :rupe]] [
+	pu setpos first item :i :rupe pd
+	circle last item :i :rupe
+]
+
+for [i 1 [count :pozicije]] [
+	make "pos item :i :pozicije
+	pu setpos :pos pd
+	circle 5 fill
+	make "unutar "false
+	make "izvan "false
+	for [j 1 [count :rupe]] [
+		pu setpos :pos pd
+		if (distance first item :j :rupe) < (last item :j :rupe) [make "unutar "true]
+		pu home
+		seth towards :pos
+		make "limit sqrt ((distance first item :j :rupe) * (distance first item :j :rupe) - (last item :j :rupe) * (last item :j :rupe))
+		if ((distance :pos) < :limit) [
+			fd :limit
+			if (distance first item :j :rupe) < (last item :j :rupe) [make "izvan "true]
+		]
+		home pd
+	]
+	ifelse :unutar [
+		make "ans lput "unutar :ans
+	] [
+		ifelse :izvan [
+			make "ans lput "izvan :ans
+		] [
+			make "ans lput "nepoznato :ans
+		]
+	]
+]
+pr :ans
+end
+

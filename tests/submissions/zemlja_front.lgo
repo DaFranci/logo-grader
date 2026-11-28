@@ -1,0 +1,5 @@
+; only the front face (50 %)
+to zemlja
+repeat 4 [fd 80 rt 90]
+fd 60 rt 90 fd 80
+end

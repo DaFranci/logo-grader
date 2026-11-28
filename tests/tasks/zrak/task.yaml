@@ -1,0 +1,40 @@
+id: hll-2026-2027-k1-zrak
+title:
+  hr: Zrak
+  en: Air
+procedure: ZRAK :a :n
+points: 100
+status: curated
+source:
+  competition: Hrvatska Logo Liga
+  season: 2026/2027
+  round: 1
+  task_number: 5
+  statement_url: https://logoliga.hsin.hr/kolo1_zadaci.pdf
+  testdata_url: https://logoliga.hsin.hr/kolo1_testpodaci.pdf
+  solutions_url: https://logoliga.hsin.hr/kolo1_rjesenja.zip
+time_limit: 10
+tests:
+- command: CS ZRAK 60 1
+  points: 10
+- command: CS ZRAK 10 1
+  points: 10
+- command: CS ZRAK 15 1
+  points: 10
+- command: CS ZRAK 67 1
+  points: 10
+- command: CS ZRAK 44 1
+  points: 10
+- command: CS ZRAK 30 8
+  points: 10
+- command: CS ZRAK 34 5
+  points: 10
+- command: CS ZRAK 19 10
+  points: 10
+- command: CS ZRAK 53 2
+  points: 10
+- command: CS ZRAK 47 6
+  points: 10
+checks:
+  reference_consistent: true
+tests_hash: 691e266066dc

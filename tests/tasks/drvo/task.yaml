@@ -1,0 +1,27 @@
+id: hll-2026-2027-k1-drvo
+title:
+  hr: Drvo
+  en: Wood
+procedure: DRVO
+points: 30
+status: curated
+source:
+  competition: Hrvatska Logo Liga
+  season: 2026/2027
+  round: 1
+  task_number: 2
+  statement_url: https://logoliga.hsin.hr/kolo1_zadaci.pdf
+  testdata_url: https://logoliga.hsin.hr/kolo1_testpodaci.pdf
+  solutions_url: https://logoliga.hsin.hr/kolo1_rjesenja.zip
+time_limit: 10
+tests:
+- command: drvo
+  points: 30
+  group: a
+- command: drvo
+  ref_command: drvo_pola
+  points: 15
+  group: a
+checks:
+  reference_consistent: true
+tests_hash: 8f9b05251200

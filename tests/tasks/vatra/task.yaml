@@ -1,0 +1,36 @@
+id: hll-2026-2027-k1-vatra
+title:
+  hr: Vatra
+  en: Fire
+procedure: VATRA :a :b :n
+points: 80
+status: curated
+source:
+  competition: Hrvatska Logo Liga
+  season: 2026/2027
+  round: 1
+  task_number: 4
+  statement_url: https://logoliga.hsin.hr/kolo1_zadaci.pdf
+  testdata_url: https://logoliga.hsin.hr/kolo1_testpodaci.pdf
+  solutions_url: https://logoliga.hsin.hr/kolo1_rjesenja.zip
+time_limit: 10
+tests:
+- command: CS VATRA 100 0 3
+  points: 10
+- command: CS VATRA 56 0 10
+  points: 10
+- command: CS VATRA 77 0 20
+  points: 10
+- command: CS VATRA 25 0 40
+  points: 10
+- command: CS VATRA 70 20 5
+  points: 10
+- command: CS VATRA 100 100 7
+  points: 10
+- command: CS VATRA 34 50 8
+  points: 10
+- command: CS VATRA 50 50 9
+  points: 10
+checks:
+  reference_consistent: true
+tests_hash: f91b5011e4d1

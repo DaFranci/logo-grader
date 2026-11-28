@@ -1,0 +1,19 @@
+to zrak :a :n
+repeat :n [
+	make "x pos
+	make "a2 :a
+	make "kut 2
+	rt 90
+	while [:a2 > 0] [
+		fd :a2 lt :kut
+		make "a2 :a2  - 2
+		make "kut :kut + 2
+	]
+	pu setpos :x seth 90
+	fd :a * 2 lt 90 pd
+]
+end
+
+Make "a2 -1
+Make "kut 68
+Make "x [0 0]

@@ -1,0 +1,27 @@
+id: hll-2026-2027-k1-voda
+title:
+  hr: Voda
+  en: Water
+procedure: VODA
+points: 50
+status: curated
+source:
+  competition: Hrvatska Logo Liga
+  season: 2026/2027
+  round: 1
+  task_number: 3
+  statement_url: https://logoliga.hsin.hr/kolo1_zadaci.pdf
+  testdata_url: https://logoliga.hsin.hr/kolo1_testpodaci.pdf
+  solutions_url: https://logoliga.hsin.hr/kolo1_rjesenja.zip
+time_limit: 10
+tests:
+- command: voda
+  points: 50
+  group: a
+- command: voda
+  ref_command: voda_pola
+  points: 25
+  group: a
+checks:
+  reference_consistent: true
+tests_hash: efcc2fe57a64

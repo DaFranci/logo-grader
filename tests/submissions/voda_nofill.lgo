@@ -1,0 +1,6 @@
+; outline only, no fill
+to voda
+setpc "blue
+circle 100
+pu lt 90 fd 100 pd rt 120 fd 200 rt 120 fd 200
+end

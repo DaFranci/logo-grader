@@ -1,0 +1,7 @@
+; draws correctly but always prints "nepoznato"
+to svjetlo :rupe :pozicije
+foreach :rupe [pu setpos first ? pd circle last ?]
+make "ans []
+foreach :pozicije [pu setpos ? pd circle 5 fill make "ans lput "nepoznato :ans]
+pr :ans
+end

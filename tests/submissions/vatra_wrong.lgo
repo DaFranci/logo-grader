@@ -1,0 +1,8 @@
+; wrong: branch is only :a/2 long
+to vatra :a :b :n
+repeat :n [
+  repeat 2 [fd :a lt 90 fd :b lt 90]
+  fd :a/3 rt 90 fd :a/2 lt 90 fd :a/3 lt 90 fd :a/2 rt 90 fd :a/3
+  rt 360/:n
+]
+end

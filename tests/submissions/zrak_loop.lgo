@@ -1,0 +1,4 @@
+; never terminates
+to zrak :a :n
+forever [rt 1]
+end

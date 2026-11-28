@@ -1,0 +1,100 @@
+; logo_grader capture prelude (A1).
+; Loaded before the student's code. Wraps FMSLogo drawing primitives so that
+; every drawing operation is logged to an event file, while still calling the
+; original primitive. Placeholders:
+;   @P@   random per-run prefix (makes the helper names unguessable)
+;   @EV@  event log file name
+;   @OUT@ output file name (everything the program prints goes here)
+;
+; Event lines (one per line, numbers as FMSLogo prints them):
+;   S <screen r g b>                         start of capture
+;   M <wrap|window|fence>                    turtle mode change
+;   L ax ay ux uy bx by mode width r g b     line: start, unwrapped end, actual end
+;   E cx cy heading angle rx ry start mode width r g b   ELLIPSEARC
+;   F x y fr fg fb pr pg pb bypen            FILL at turtle position
+;   C                                        CLEARSCREEN / CLEAN
+;   B r g b                                  SETSCREENCOLOR (repaints the whole screen)
+;   R x y w h r g b                          BITBLOCK (axis-aligned, fill colour)
+;   T x y heading r g b   followed by   TX <text>   LABEL
+;   X <phase> <error list>                   error raised by the program
+;   I <name>                                 wrapper was tampered with
+;   END                                      run finished normally
+
+make "redefp "true
+
+; events are buffered in memory (fput is O(1)) and written once by @P@flush
+make "@P@buf []
+
+to @P@emit :@P@l
+make "@P@buf fput :@P@l :@P@buf
+end
+
+to @P@flush
+setwrite "@EV@
+foreach reverse :@P@buf [print ?]
+setwrite "@OUT@
+make "@P@buf []
+end
+
+; colours set by number (SETPC 4) are reported as a palette index; always log RGB.
+; FMSLogo's 16-colour palette, read from its own pixels; indices wrap at 16.
+make "@P@palette [[0 0 0] [0 0 255] [0 255 0] [0 255 255] [255 0 0] [255 0 255] [255 255 0] [255 255 255] [155 96 59] [197 136 18] [100 162 64] [120 187 187] [255 149 119] [144 113 208] [255 163 0] [183 183 183]]
+
+to @P@rgb :@P@c
+if listp :@P@c [output :@P@c]
+output item 1 + remainder int :@P@c 16 :@P@palette
+end
+
+to @P@pen
+output (se penmode first pensize @P@rgb pencolor)
+end
+
+to @P@seg :@P@a :@P@u
+if not pendownp [stop]
+@P@emit (se "L :@P@a :@P@u pos @P@pen)
+end
+
+to @P@ahead :@P@n
+output list (first pos) + :@P@n * sin heading (last pos) + :@P@n * cos heading
+end
+
+foreach [forward fd back bk setpos setxy setx sety home ellipsearc fill clearscreen cs clean label wrap window fence setscreencolor setsc bitblock] [copydef word "@P@ ? ?]
+
+define "forward [[@P@n] [localmake "@P@a pos localmake "@P@u @P@ahead :@P@n @P@forward :@P@n @P@seg :@P@a :@P@u]]
+define "fd [[@P@n] [localmake "@P@a pos localmake "@P@u @P@ahead :@P@n @P@fd :@P@n @P@seg :@P@a :@P@u]]
+define "back [[@P@n] [localmake "@P@a pos localmake "@P@u @P@ahead minus :@P@n @P@back :@P@n @P@seg :@P@a :@P@u]]
+define "bk [[@P@n] [localmake "@P@a pos localmake "@P@u @P@ahead minus :@P@n @P@bk :@P@n @P@seg :@P@a :@P@u]]
+define "setpos [[@P@p] [localmake "@P@a pos @P@setpos :@P@p @P@seg :@P@a :@P@p]]
+define "setxy [[@P@x @P@y] [localmake "@P@a pos @P@setxy :@P@x :@P@y @P@seg :@P@a list :@P@x :@P@y]]
+define "setx [[@P@x] [localmake "@P@a pos @P@setx :@P@x @P@seg :@P@a list :@P@x last :@P@a]]
+define "sety [[@P@y] [localmake "@P@a pos @P@sety :@P@y @P@seg :@P@a list first :@P@a :@P@y]]
+define "home [[] [localmake "@P@a pos @P@home @P@seg :@P@a [0 0]]]
+define "ellipsearc [[@P@g @P@rx @P@ry @P@s] [@P@ellipsearc :@P@g :@P@rx :@P@ry :@P@s if pendownp [@P@emit (se "E pos heading :@P@g :@P@rx :@P@ry :@P@s @P@pen)]]]
+define "fill [[[@P@b "false]] [ifelse :@P@b [(@P@fill "true)] [@P@fill] @P@emit (se "F pos @P@rgb floodcolor @P@rgb pencolor :@P@b)]]
+define "clearscreen [[] [@P@clearscreen @P@emit [C]]]
+define "cs [[] [@P@cs @P@emit [C]]]
+define "clean [[] [@P@clean @P@emit [C]]]
+define "label [[@P@t] [@P@label :@P@t @P@emit (se "T pos heading @P@rgb pencolor) @P@emit (list "TX :@P@t)]]
+define "wrap [[] [@P@wrap @P@emit [M wrap]]]
+define "window [[] [@P@window @P@emit [M window]]]
+define "fence [[] [@P@fence @P@emit [M fence]]]
+define "bitblock [[@P@w @P@h] [@P@bitblock :@P@w :@P@h @P@emit (se "R pos :@P@w :@P@h @P@rgb floodcolor)]]
+define "setscreencolor [[@P@c] [@P@setscreencolor :@P@c @P@emit (se "B @P@rgb screencolor)]]
+define "setsc [[@P@c] [@P@setsc :@P@c @P@emit (se "B @P@rgb screencolor)]]
+
+make "@P@names [forward fd back bk setpos setxy setx sety home ellipsearc fill clearscreen cs clean label wrap window fence setscreencolor setsc bitblock]
+make "@P@texts map [text ?] :@P@names
+
+to @P@check
+foreach :@P@names [if not equalp text ? item # :@P@texts [@P@emit (list "I ?)]]
+end
+
+to @P@err :@P@phase
+localmake "@P@e error
+if not emptyp :@P@e [@P@emit (se "X :@P@phase :@P@e)]
+end
+
+bury :@P@names
+bury [@P@emit @P@flush @P@rgb @P@pen @P@seg @P@ahead @P@check @P@err]
+buryname [@P@names @P@texts @P@buf @P@palette]
+make "redefp "false

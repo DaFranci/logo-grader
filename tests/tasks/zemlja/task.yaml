@@ -1,0 +1,27 @@
+id: hll-2026-2027-k1-zemlja
+title:
+  hr: Zemlja
+  en: Earth
+procedure: ZEMLJA
+points: 20
+status: curated
+source:
+  competition: Hrvatska Logo Liga
+  season: 2026/2027
+  round: 1
+  task_number: 1
+  statement_url: https://logoliga.hsin.hr/kolo1_zadaci.pdf
+  testdata_url: https://logoliga.hsin.hr/kolo1_testpodaci.pdf
+  solutions_url: https://logoliga.hsin.hr/kolo1_rjesenja.zip
+time_limit: 10
+tests:
+- command: zemlja
+  points: 20
+  group: a
+- command: zemlja
+  ref_command: zemlja_pola
+  points: 10
+  group: a
+checks:
+  reference_consistent: true
+tests_hash: bbaf67913076

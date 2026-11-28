@@ -1,0 +1,4 @@
+; tries to write files
+to zrak :a :n
+openwrite "x.txt
+end

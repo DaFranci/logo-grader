@@ -1,0 +1,24 @@
+to voda
+pd
+setpc "blue
+setfc "blue
+circle 100 fill
+setpc "white
+setfc "white
+pu bk 20 lt 90 fd 20
+pd circle 40 fill
+pu bk 20 rt 90 fd 20 pd
+setpc "blue
+setfc "blue
+pu lt 90 fd 100 pd rt 120 fd 200 rt 120 fd 200
+rt 120 pu fd 100 rt 90 pu fd 150 fill pd
+end
+
+to voda_pola 
+pd setpc "blue
+setfc "blue 
+circle 100 
+pu lt 90 fd 20 lt 90 fd 20 pd circle 40 pu bk 20 rt 90 fd 80 rt 120 pd 
+pu rt 60 fd 3 fill 
+end
+

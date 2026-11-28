@@ -1,0 +1,11 @@
+; correct, but built differently: stone and branch as separate procedures,
+; pen-up moves, branch drawn as a closed rectangle
+to vatra :a :b :n
+repeat :n [kamen :a :b pu fd :a pd rt 360/:n]
+end
+to kamen :a :b
+repeat 2 [fd :a lt 90 fd :b lt 90]
+pu fd :a/3 pd rt 90
+repeat 2 [fd :a lt 90 fd :a/3 lt 90]
+lt 90 pu bk :a/3 pd
+end

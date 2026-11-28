@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+build/
+# FMSLogo 8.5.0 (unzip here, or set FMSLOGO_CMD)
+third_party/
