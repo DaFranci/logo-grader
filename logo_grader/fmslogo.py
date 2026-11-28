@@ -109,6 +109,9 @@ def run(source: str, command: str, *, timeout: float = 20.0, bitmap: bool = Fals
     ev, out = f"ev{tag}.txt", f"out{tag}.txt"
 
     work = Path(tempfile.mkdtemp(prefix="logorun-"))
+    if os.environ.get("FMSLOGO_SHARED_WORKDIR"):
+        # FMSLogo runs as another (unprivileged) user, see deploy/: let it write here
+        os.chmod(work, 0o777)
     try:
         prelude = (PRELUDE.read_text(encoding="utf-8")
                    .replace("@P@", prefix).replace("@EV@", ev).replace("@OUT@", out))

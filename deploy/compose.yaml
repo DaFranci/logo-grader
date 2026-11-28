@@ -1,0 +1,47 @@
+# Grader service on the grader droplet:  docker compose -f deploy/compose.yaml up -d --build
+# GRADER_TOKEN and GRADER_BIND (the droplet's private IP) come from deploy/.env
+name: logo-grader
+
+x-hardening: &hardening
+  image: logo-grader:latest
+  read_only: true
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+services:
+  api:
+    <<: *hardening
+    build: {context: .., dockerfile: deploy/Dockerfile}
+    command: ["api"]
+    user: "10001:10001"
+    environment:
+      GRADER_TOKEN: ${GRADER_TOKEN:?set GRADER_TOKEN in deploy/.env}
+      PORT: "8100"
+    ports: ["${GRADER_BIND:?set GRADER_BIND in deploy/.env}:8100:8100"]
+    volumes: ["spool:/spool"]
+    tmpfs: ["/tmp:size=16m"]
+    mem_limit: 256m
+    pids_limit: 64
+
+  runner:
+    <<: *hardening
+    command: ["runner"]
+    user: "0:0"
+    network_mode: none
+    cap_add: [SETUID, SETGID, KILL, CHOWN, DAC_OVERRIDE, FOWNER]
+    volumes: ["spool:/spool", "cache:/cache"]
+    tmpfs:
+      - /tmp:size=512m,mode=1777
+      - /run/sandbox:size=64m,mode=0755
+    mem_limit: 1400m
+    memswap_limit: 2g
+    pids_limit: 512
+    depends_on: [api]
+
+volumes:
+  spool:
+  cache:

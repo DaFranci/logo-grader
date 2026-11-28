@@ -1,0 +1,12 @@
+.git
+.venv
+**/__pycache__
+.pytest_cache
+*.egg-info
+third_party/fmslogo-8.5.0/*
+!third_party/fmslogo-8.5.0/fmslogo.exe
+!third_party/fmslogo-8.5.0/fmslogo.scr
+!third_party/fmslogo-8.5.0/startup.logoscript
+!third_party/fmslogo-8.5.0/turtle.bmp
+!third_party/fmslogo-8.5.0/LICENSE.TXT
+!third_party/fmslogo-8.5.0/Logolib

@@ -5,3 +5,4 @@ __pycache__/
 build/
 # FMSLogo 8.5.0 (unzip here, or set FMSLOGO_CMD)
 third_party/
+deploy/.env

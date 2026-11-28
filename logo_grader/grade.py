@@ -56,6 +56,7 @@ class Task:
     translate: bool = True      # accept a correct drawing at another position
     setup: list[str] = field(default_factory=list)   # helper program texts
     status: str = "curated"
+    errors_fail: bool = False   # a Logo error during a test scores 0 (contest system rule)
 
     @property
     def gradable_tests(self) -> list[Test]:
@@ -93,6 +94,7 @@ def load_task(path: str | Path) -> Task:
         status=data.get("status", "curated"),
         lines=None if lines is False else LineOptions(**(lines if isinstance(lines, dict) else {})),
         translate=bool(cmp.get("translate", True)),
+        errors_fail=bool(data.get("errors_fail", False)),
     )
 
 
@@ -316,6 +318,8 @@ def grade(task: Task, source: str, report_dir: Path | None = None, workers: int 
                              + (w["output"] * output.ok if output else 0.0)) \
             / (w["drawing"] + w["output"])
         earned = round(earned, 2)   # 28.57%/71.43% weights would otherwise give 3.9998
+        if task.errors_fail and r.errors:
+            earned = 0.0
         status = "ok" if earned >= t.points - 1e-9 else ("error" if r.errors else "wrong")
         return TestResult(t.index, t.command, grp, t.points, earned,
                           {"ok": drawing.ok, "score": round(drawing.score, 4), **drawing.detail},
