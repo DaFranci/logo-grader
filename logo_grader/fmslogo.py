@@ -48,6 +48,7 @@ class RunResult:
     seconds: float
     errors: list[str] = field(default_factory=list)   # X / I events, lint problems
     bitmap: Path | None = None
+    command_seconds: float | None = None   # the test command alone (without FMSLogo start)
 
 
 def lint(source: str) -> list[str]:
@@ -139,7 +140,10 @@ def run(source: str, command: str, *, timeout: float = 20.0, bitmap: bool = Fals
         if clear_after_load:
             runner.append("cs")
         runner += [
+            f'make "{prefix}t0 timemilli',
             f"catch \"error [run [{command}]]",
+            # how long the test command itself ran (Q <ms>), as the contest system measures
+            f'{prefix}emit (list "Q timemilli - :{prefix}t0)',
             f'{prefix}err "run',
             f"{prefix}emit [END]",
             f"{prefix}flush",
@@ -174,6 +178,8 @@ def run(source: str, command: str, *, timeout: float = 20.0, bitmap: bool = Fals
             elif line.startswith("I "):
                 errors.append(f"submission redefines primitive {line[2:]}")
         finished = any(l.strip() == "END" for l in events.splitlines())
+        command_seconds = next((float(l.split()[1]) / 1000 for l in events.splitlines()
+                                if l.startswith("Q ") and len(l.split()) == 2), None)
         bmp = None
         if bitmap and (work / "screen.bmp").exists():
             bmp = work / "screen.bmp"
@@ -185,7 +191,7 @@ def run(source: str, command: str, *, timeout: float = 20.0, bitmap: bool = Fals
                 os.close(fd)
                 shutil.copy(bmp, tmp)
                 bmp = Path(tmp)
-        return RunResult(events, output, finished, timed_out, seconds, errors, bmp)
+        return RunResult(events, output, finished, timed_out, seconds, errors, bmp, command_seconds)
     finally:
         if keep_dir is not None:
             keep_dir.mkdir(parents=True, exist_ok=True)

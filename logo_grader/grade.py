@@ -201,6 +201,33 @@ class TestResult:
     status: str                # ok | wrong | error | timeout | rejected
     messages: list[str]
     seconds: float
+    printed: str = ""          # what the program printed (truncated)
+    command_seconds: float | None = None   # the test command alone
+
+
+PRINTED_MAX = 20000
+
+
+def picture(scene: Scene) -> Image.Image:
+    """The drawing as a picture cropped to what was drawn (for showing to people)."""
+    img = render(scene)
+    ink = np.any(img != np.array(scene.background, np.uint8), axis=2)
+    if not ink.any():
+        return Image.fromarray(img[:1, :1])
+    ys, xs = np.where(ink)
+    pad = 4
+    y0, y1 = max(0, ys.min() - pad), min(img.shape[0], ys.max() + pad + 1)
+    x0, x1 = max(0, xs.min() - pad), min(img.shape[1], xs.max() + pad + 1)
+    return Image.fromarray(img[y0:y1, x0:x1])
+
+
+def reference_pictures(task: Task, out_dir: Path) -> None:
+    """test<i>_ref.png and test<i>_ref.txt (printed output) for every test."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for t in task.gradable_tests:
+        ref, ref_out = _ref(task, t)
+        picture(ref).save(out_dir / f"test{t.index}_ref.png")
+        (out_dir / f"test{t.index}_ref.txt").write_text(ref_out, encoding="utf-8")
 
 
 IDENTICAL_PX = 3
@@ -308,9 +335,13 @@ def grade(task: Task, source: str, report_dir: Path | None = None, workers: int 
         r = fmslogo.run(source, t.command, timeout=limit, setup=task.setup,
                         clear_after_load=False)
         grp = t.group or str(t.index)
+        printed = r.output[:PRINTED_MAX]
+        if report_dir is not None:     # what the program drew, also when it ran out of time
+            report_dir.mkdir(parents=True, exist_ok=True)
+            picture(parse(r.events)).save(report_dir / f"test{t.index}_sub.png")
         if r.timed_out:
             return TestResult(t.index, t.command, grp, t.points, 0.0, None, None, "timeout",
-                              [f"time limit exceeded ({limit:.0f} s)"], r.seconds)
+                              [f"time limit exceeded ({limit:.0f} s)"], r.seconds, printed)
         sub = parse(r.events)
         drawing, output = compare_scenes(task, ref, ref_out, sub, r.output, report_dir, t.index)
         w = task.weights   # relative weights, e.g. {drawing: 1, output: 2}
@@ -324,7 +355,8 @@ def grade(task: Task, source: str, report_dir: Path | None = None, workers: int 
         return TestResult(t.index, t.command, grp, t.points, earned,
                           {"ok": drawing.ok, "score": round(drawing.score, 4), **drawing.detail},
                           None if output is None else {"ok": output.ok, **output.detail},
-                          status, r.errors, round(r.seconds, 2))
+                          status, r.errors, round(r.seconds, 2), printed,
+                          r.command_seconds)
 
     with ThreadPoolExecutor(workers) as ex:
         results = list(ex.map(one, task.gradable_tests))

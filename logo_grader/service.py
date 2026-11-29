@@ -16,9 +16,18 @@ POST /grade   Authorization: Bearer <GRADER_TOKEN>
   {"task": {"solution": "<official solution>", "setup": ["<checker program>"],
             "time_limit": 10, "weights": {"drawing": 1, "output": 0},
             "tests": [{"command": "CS VATRA 100 0 3", "points": 10,
-                       "expected_output": null}]},
+                       "expected_output": null,
+                       "group": null, "ref_command": null}]},
    "source": "<submission>", "report": true}
 -> {"score": 70, "points": 80, "tests": [...], "pictures": {"3": {...}}}
+   with report: every test has "picture" (what the submission drew, PNG as
+   base64) and "printed"; failed tests get SVG pictures (expected, submitted,
+   difference) under "pictures".
+
+POST /grade with {"task": {...}, "mode": "reference"} (no source)
+-> {"ok": true, "problems": [], "tests": [{"index": 1, "picture": "<PNG base64>",
+   "output": "<printed>"}, ...]}: the expected results, and whether the official
+   solution passes its own tests.
    or {"error": "...", "problems": [...]} when the task can't be graded
    automatically (e.g. the official solution doesn't pass its own tests); the
    evaluator should then fall back to manual evaluation.
@@ -73,8 +82,12 @@ def _write_atomic(path: Path, data: dict) -> None:
 
 def _validate(req: dict) -> str | None:
     task = req.get("task")
-    if not isinstance(task, dict) or not isinstance(req.get("source"), str):
+    if not isinstance(task, dict):
         return "expected {task: {...}, source: '...'}"
+    if req.get("mode", "grade") not in ("grade", "reference"):
+        return "mode must be grade or reference"
+    if req.get("mode", "grade") == "grade" and not isinstance(req.get("source"), str):
+        return "source missing"
     if not isinstance(task.get("solution"), str) or not task["solution"].strip():
         return "task.solution missing"
     tests = task.get("tests")
@@ -173,10 +186,17 @@ def _task_dir(task: dict) -> Path:
         entry = {"command": t["command"], "points": t["points"]}
         if t.get("expected_output") is not None:
             entry["expected_output"] = str(t["expected_output"])
+        for key in ("group", "ref_command"):      # alternatives (best one counts)
+            if t.get(key):
+                entry[key] = str(t[key])
         tests.append(entry)
+    best: dict[str, float] = {}       # alternatives (same group): only the best counts
+    for i, t in enumerate(task["tests"]):
+        g = str(t.get("group") or f"#{i}")
+        best[g] = max(best.get(g, 0.0), float(t["points"]))
     data = {
         "id": f"evaluator-{key}",
-        "points": sum(float(t["points"]) for t in task["tests"]),
+        "points": sum(best.values()),
         "time_limit": float(task.get("time_limit") or 10),
         "weights": task.get("weights") or {"drawing": 1, "output": 0},
         "errors_fail": True,
@@ -205,7 +225,10 @@ def _checked(d: Path) -> dict:
     res = grade(task, task.solution.read_text(encoding="utf-8"), workers=2)
     if res["score"] < task.points - 1e-6:
         problems.append(f"official solution scores {res['score']} of {task.points}")
-        problems += [f"test {t['index']}: {t['status']}" for t in res["tests"] if t["status"] != "ok"]
+        # a failed alternative is expected when another one of its group passed
+        passed = {t["group"] for t in res["tests"] if t["status"] == "ok"}
+        problems += [f"test {t['index']}: {t['status']}" for t in res["tests"]
+                     if t["status"] != "ok" and t["group"] not in passed]
     check = {"ok": not problems, "problems": problems}
     f.write_text(json.dumps(check), encoding="utf-8")
     return check
@@ -235,9 +258,15 @@ def _reset_sandbox() -> None:
             os.lchown(n, SANDBOX_UID, SANDBOX_UID)
 
 
+def _b64(path: Path) -> str | None:
+    import base64
+    return base64.b64encode(path.read_bytes()).decode("ascii") if path.exists() else None
+
+
 def _pictures(report: Path, results: dict) -> dict:
     out = {}
     for t in results["tests"]:
+        t["picture"] = _b64(report / f"test{t['index']}_sub.png")
         if t["status"] == "ok":
             continue
         pics = {}
@@ -250,8 +279,28 @@ def _pictures(report: Path, results: dict) -> dict:
     return out
 
 
+def _reference_job(req: dict) -> dict:
+    from .grade import load_task, reference_pictures
+    d = _task_dir(req["task"])
+    check = _checked(d)
+    task = load_task(d)
+    tests = []
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            reference_pictures(task, Path(tmp))
+        except FileNotFoundError as e:
+            return {"ok": False, "problems": check["problems"] + [str(e)], "tests": []}
+        for t in task.gradable_tests:
+            out = Path(tmp) / f"test{t.index}_ref.txt"
+            tests.append({"index": t.index, "picture": _b64(Path(tmp) / f"test{t.index}_ref.png"),
+                          "output": out.read_text(encoding="utf-8") if out.exists() else ""})
+    return {"ok": check["ok"], "problems": check["problems"], "tests": tests}
+
+
 def _grade_job(req: dict) -> dict:
     from .grade import grade, load_task
+    if req.get("mode") == "reference":
+        return _reference_job(req)
     d = _task_dir(req["task"])
     check = _checked(d)
     if not check["ok"]:
