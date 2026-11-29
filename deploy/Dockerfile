@@ -46,6 +46,7 @@ ENV PATH=/opt/venv/bin:$PATH \
     FMSLOGO_CMD="setpriv --reuid=10002 --regid=10002 --clear-groups --inh-caps=-all env -i HOME=/run/sandbox USER=sandbox WINEPREFIX=/run/sandbox/.wine WINEARCH=win32 WINEDEBUG=-all WINEDLLOVERRIDES=mscoree,mshtml= DISPLAY=:99 PATH=/usr/bin:/bin wine /opt/fmslogo/fmslogo.exe"
 
 COPY deploy/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod 755 /usr/local/bin/entrypoint.sh
 WORKDIR /src
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 CMD ["test"]
