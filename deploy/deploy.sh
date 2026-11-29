@@ -10,6 +10,7 @@ test -f third_party/fmslogo-8.5.0/fmslogo.exe || { echo "FMSLogo missing in thir
 git fetch --prune origin
 git checkout -q --force -B "$branch" "origin/$branch"
 cd deploy
+docker network inspect logo-grading >/dev/null 2>&1 || docker network create logo-grading
 docker compose up -d --build
 # cached references were built by the previous version: rebuild them with this one
 docker run --rm -v logo-grader_cache:/cache alpine sh -c 'rm -rf /cache/* /cache/.new-*'

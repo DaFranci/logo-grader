@@ -47,7 +47,8 @@ services:
     depends_on: [api]
 
 networks:
-  grading:
+  grading:            # created once: docker network create logo-grading (shared with the evaluator;
+    external: true    # external, so redeploying either project never replaces it)
     name: logo-grading
 
 volumes:
