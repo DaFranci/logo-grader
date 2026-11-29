@@ -78,6 +78,27 @@ class Scene:
                 ops.append(op)
         return Scene(ops, self.background, self.finished, list(self.errors))
 
+    def rotated(self, degrees: float, cx: float = 0.0, cy: float = 0.0) -> "Scene":
+        """The same drawing turned counter-clockwise by `degrees` around (cx, cy)."""
+        from dataclasses import replace
+        t = math.radians(degrees)
+        c, s = math.cos(t), math.sin(t)
+
+        def rot(p):
+            x, y = p[0] - cx, p[1] - cy
+            return (cx + x * c - y * s, cy + x * s + y * c)
+        ops: list[Op] = []
+        for op in self.ops:
+            if isinstance(op, Stroke):
+                ops.append(replace(op, points=[rot(p) for p in op.points]))
+            elif isinstance(op, Fill):
+                ops.append(replace(op, point=rot(op.point)))
+            elif isinstance(op, Label):
+                ops.append(replace(op, point=rot(op.point), heading=(op.heading - degrees) % 360))
+            else:          # Block is axis-aligned: callers don't rotate scenes with blocks
+                ops.append(op)
+        return Scene(ops, self.background, self.finished, list(self.errors))
+
     def visible_ops(self) -> list[Op]:
         """Operations after the last clear (what is on screen at the end).
         SETSCREENCOLOR repaints the whole screen, so it clears too."""

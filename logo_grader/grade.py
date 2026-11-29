@@ -54,6 +54,7 @@ class Task:
     meta: dict = field(default_factory=dict)
     lines: LineOptions | None = field(default_factory=LineOptions)
     translate: bool = True      # accept a correct drawing at another position
+    rotate: bool = False        # accept a correct drawing turned by any angle (see rotation.py)
     setup: list[str] = field(default_factory=list)   # helper program texts
     status: str = "curated"
     errors_fail: bool = False   # a Logo error during a test scores 0 (contest system rule)
@@ -94,6 +95,7 @@ def load_task(path: str | Path) -> Task:
         status=data.get("status", "curated"),
         lines=None if lines is False else LineOptions(**(lines if isinstance(lines, dict) else {})),
         translate=bool(cmp.get("translate", True)),
+        rotate=bool(cmp.get("rotate", False)),
         errors_fail=bool(data.get("errors_fail", False)),
     )
 
@@ -302,6 +304,24 @@ def compare_scenes(task: Task, ref: Scene, ref_out: str, sub: Scene, sub_out: st
     return drawing, output
 
 
+def _try_rotations(task, ref, ref_out, sub, sub_out, report_dir, index, drawing, output):
+    """The drawing didn't match as drawn: try it turned by the candidate angles;
+    the first that matches counts (its angle is recorded as detail["rotation"])."""
+    from .rotation import candidate_angles, centre, rotatable
+    if not rotatable(sub) or not rotatable(ref):
+        return drawing, output
+    cx, cy = centre(sub)
+    for phi in candidate_angles(ref, sub):
+        turned = sub.rotated(-phi, cx, cy)
+        d, o = compare_scenes(task, ref, ref_out, turned, sub_out)
+        if d.ok:
+            if report_dir is not None:      # pictures of the rotated comparison
+                d, o = compare_scenes(task, ref, ref_out, turned, sub_out, report_dir, index)
+            d.detail["rotation"] = round(phi, 2)
+            return d, o
+    return drawing, output
+
+
 def _crop_box(img: np.ndarray, pad: int = 20) -> tuple[int, int, int, int]:
     ink = np.any(img != 255, axis=2)
     if not ink.any():
@@ -344,6 +364,9 @@ def grade(task: Task, source: str, report_dir: Path | None = None, workers: int 
                               [f"time limit exceeded ({limit:.0f} s)"], r.seconds, printed)
         sub = parse(r.events)
         drawing, output = compare_scenes(task, ref, ref_out, sub, r.output, report_dir, t.index)
+        if not drawing.ok and task.rotate:
+            drawing, output = _try_rotations(task, ref, ref_out, sub, r.output, report_dir, t.index,
+                                             drawing, output)
         w = task.weights   # relative weights, e.g. {drawing: 1, output: 2}
         earned = t.points * (w["drawing"] * drawing.ok
                              + (w["output"] * output.ok if output else 0.0)) \
