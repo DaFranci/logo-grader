@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Deterministic grader for FMSLogo competition tasks (vector + pixel comparison)"
 readme = "README.md"
 requires-python = ">=3.10"
+license = "MIT"
 dependencies = ["numpy", "scipy", "shapely>=2", "pillow", "pyyaml"]
 
 [project.optional-dependencies]

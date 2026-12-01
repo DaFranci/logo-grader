@@ -52,3 +52,12 @@ python -m pytest
 
 A task is a directory with `task.yaml`, `solution.lgo` and `ref/` (generated
 references); `tests/tasks/` has examples.
+
+## Licence
+
+The code is under the MIT licence (see `LICENSE`).
+
+The example tasks in `tests/tasks/` (statements, official solutions and test
+data of the 2026/27 Hrvatska Logo liga, round 1) belong to HSIN (Hrvatski savez
+informatičara) and are used here with permission; they are not covered by the
+MIT licence. FMSLogo is not part of this repository (GPL; see `third_party/`).
